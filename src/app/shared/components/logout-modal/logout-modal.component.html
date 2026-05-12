@@ -1,0 +1,47 @@
+<div class="modal-overlay" (click)="onOverlayClick($event)" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+
+  <div class="modal-card">
+
+    <div class="modal-card__icon-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+    </div>
+
+    <h2 class="modal-card__title" id="logout-title">¿Cerrar sesión?</h2>
+    <p class="modal-card__desc">
+      Tu sesión actual se cerrará y deberás ingresar tus credenciales nuevamente para acceder.
+    </p>
+
+    <div class="modal-card__actions">
+      <button
+        class="btn btn--secondary"
+        (click)="onCancel()"
+        [disabled]="isLoading"
+        type="button"
+      >
+        Cancelar
+      </button>
+
+      <button
+        class="btn btn--danger"
+        (click)="onConfirm()"
+        [disabled]="isLoading"
+        type="button"
+      >
+        @if (isLoading) {
+          <span class="spinner" aria-hidden="true"></span>
+          Cerrando sesión...
+        } @else {
+          Cerrar sesión
+        }
+      </button>
+    </div>
+
+  </div>
+
+</div>
