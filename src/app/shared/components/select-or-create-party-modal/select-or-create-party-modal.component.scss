@@ -1,0 +1,453 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  max-height: min-content;
+  overflow: hidden;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem 1.75rem 1.25rem;
+    border-bottom: 1px solid #f3f4f6;
+    flex-shrink: 0;
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 0.2rem;
+  }
+
+  &__subtitle {
+    font-size: 12.5px;
+    color: #6b7280;
+    margin: 0;
+  }
+
+  &__body {
+    padding: 1.5rem 1.75rem;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+
+    &--list {
+      padding: 1.25rem 1.75rem;
+      gap: 1rem;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 1.25rem 1.75rem;
+    border-top: 1px solid #f3f4f6;
+    flex-shrink: 0;
+  }
+}
+
+// ── Botón cerrar ────────────────────────────────────────────────────────────
+
+.btn-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: #f3f4f6;
+    color: #111827;
+  }
+}
+
+// ── Tabs ────────────────────────────────────────────────────────────────────
+
+.modal-tabs {
+  display: flex;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+  padding: 0 1.75rem;
+}
+
+.modal-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.75rem 0;
+  margin-right: 1.75rem;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #6b7280;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover { color: #374151; }
+
+  &--active {
+    color: #1d4ed8;
+    border-bottom-color: #1d4ed8;
+  }
+}
+
+// ── Buscador ────────────────────────────────────────────────────────────────
+
+.search-wrap {
+  position: relative;
+
+  &__icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
+  }
+
+  &__input {
+    width: 100%;
+    height: 38px;
+    padding: 0 11px 0 34px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #111827;
+    background: #f9fafb;
+    outline: none;
+    font-family: inherit;
+    box-sizing: border-box;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+
+    &:focus {
+      border-color: #3b82f6;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    &::placeholder { color: #9ca3af; }
+  }
+}
+
+// ── Estados ──────────────────────────────────────────────────────────────────
+
+.state-msg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2rem 0;
+  color: #6b7280;
+  font-size: 13.5px;
+  justify-content: center;
+
+  &--empty {
+    flex-direction: column;
+    text-align: center;
+    color: #9ca3af;
+    font-size: 13px;
+  }
+}
+
+// ── Lista de usuarios ────────────────────────────────────────────────────────
+
+.user-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: background 0.12s;
+  border-bottom: 1px solid #f3f4f6;
+
+  &:last-child { border-bottom: none; }
+
+  &:hover {
+    background: #f0f5ff;
+
+    .user-item__chevron { color: #1d4ed8; }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+  }
+
+  &__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  &__email {
+    font-size: 13.5px;
+    color: #111827;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #9ca3af;
+    text-transform: capitalize;
+  }
+
+  &__chevron {
+    color: #d1d5db;
+    flex-shrink: 0;
+    transition: color 0.12s;
+  }
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &--active,
+  &--activo    { background: #22c55e; }
+  &--inactive,
+  &--inactivo  { background: #f59e0b; }
+  &--banned,
+  &--bloqueado { background: #ef4444; }
+}
+
+.sig-badge { color: #6b7280; }
+
+// ── Formulario crear ─────────────────────────────────────────────────────────
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  & + & { border-top: 1px solid #f3f4f6; padding-top: 1rem; }
+
+  &__title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0;
+  }
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 500px) { grid-template-columns: 1fr; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  &__label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  &__input,
+  &__select {
+    height: 38px;
+    padding: 0 11px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #111827;
+    background: #fff;
+    outline: none;
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    &--error {
+      border-color: #ef4444;
+      &:focus { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1); }
+    }
+  }
+
+  &__password-wrap {
+    position: relative;
+    .field__input { padding-right: 38px; }
+  }
+
+  &__eye {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #9ca3af;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s;
+    &:hover { color: #374151; }
+  }
+
+  &__error {
+    font-size: 11.5px;
+    color: #ef4444;
+  }
+}
+
+.required { color: #ef4444; }
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+
+  &__input {
+    margin-top: 2px;
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    accent-color: #1d4ed8;
+  }
+
+  &__label {
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.4;
+  }
+}
+
+// ── Botones ──────────────────────────────────────────────────────────────────
+
+.btn {
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.15s, opacity 0.15s;
+  border: 1px solid transparent;
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+  &:active:not(:disabled) { transform: scale(0.98); }
+
+  &--secondary {
+    background: #f9fafb;
+    border-color: #e5e7eb;
+    color: #374151;
+    &:hover:not(:disabled) { background: #f3f4f6; }
+  }
+
+  &--primary {
+    background: #1d4ed8;
+    color: #fff;
+    &:hover:not(:disabled) { background: #1e40af; }
+  }
+}
+
+// ── Spinner ──────────────────────────────────────────────────────────────────
+
+.spinner {
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+
+  &--dark {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #e5e7eb;
+    border-top-color: #1d4ed8;
+  }
+
+  &--sm {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+  }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }

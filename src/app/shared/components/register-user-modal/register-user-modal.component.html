@@ -1,0 +1,244 @@
+<div class="modal-overlay" (click)="onOverlayClick($event)" role="dialog" aria-modal="true" aria-labelledby="register-modal-title">
+
+  <div class="modal-card">
+
+    <div class="modal-card__header">
+      <h2 class="modal-card__title" id="register-modal-title">Registrar nuevo usuario</h2>
+      <p class="modal-card__subtitle">Complete los datos para crear la cuenta del participante.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <div class="modal-card__body">
+
+        <div class="form-section">
+          <h3 class="form-section__title">Cuenta</h3>
+
+          <div class="field">
+            <label class="field__label" for="reg-email">Correo electrónico <span class="required">*</span></label>
+            <input
+              id="reg-email"
+              type="email"
+              class="field__input"
+              [class.field__input--error]="hasError('email', 'required') || hasError('email', 'email')"
+              formControlName="email"
+              placeholder="usuario@ejemplo.com"
+              autocomplete="off"
+            />
+            @if (hasError('email', 'required')) {
+              <span class="field__error">El correo es obligatorio.</span>
+            } @else if (hasError('email', 'email')) {
+              <span class="field__error">Ingresa un correo válido.</span>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="reg-password">Contraseña <span class="required">*</span></label>
+              <div class="field__password-wrap">
+                <input
+                  id="reg-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  class="field__input"
+                  [class.field__input--error]="hasError('password', 'required') || hasError('password', 'minlength') || hasError('password', 'pattern')"
+                  formControlName="password"
+                  placeholder="Mínimo 12 caracteres"
+                  autocomplete="new-password"
+                />
+                <button type="button" class="field__eye" (click)="togglePassword()" aria-label="Mostrar/ocultar contraseña">
+                  @if (showPassword()) {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  } @else {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  }
+                </button>
+              </div>
+              @if (hasError('password', 'required')) {
+                <span class="field__error">La contraseña es obligatoria.</span>
+              } @else if (hasError('password', 'minlength')) {
+                <span class="field__error">Mínimo 12 caracteres.</span>
+              } @else if (hasError('password', 'pattern')) {
+                <span class="field__error">Debe incluir mayúscula, minúscula, número y símbolo.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="reg-confirm">Confirmar contraseña <span class="required">*</span></label>
+              <div class="field__password-wrap">
+                <input
+                  id="reg-confirm"
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  class="field__input"
+                  [class.field__input--error]="hasError('confirmPassword', 'required') || passwordMismatch"
+                  formControlName="confirmPassword"
+                  placeholder="Repite la contraseña"
+                  autocomplete="new-password"
+                />
+                <button type="button" class="field__eye" (click)="toggleConfirmPassword()" aria-label="Mostrar/ocultar contraseña">
+                  @if (showConfirmPassword()) {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  } @else {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  }
+                </button>
+              </div>
+              @if (hasError('confirmPassword', 'required')) {
+                <span class="field__error">Confirma la contraseña.</span>
+              } @else if (passwordMismatch) {
+                <span class="field__error">Las contraseñas no coinciden.</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="form-section__title">Perfil</h3>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="reg-firstname">Nombre <span class="required">*</span></label>
+              <input id="reg-firstname" type="text" class="field__input"
+                [class.field__input--error]="hasError('firstName', 'required')"
+                formControlName="firstName" placeholder="Nombre"/>
+              @if (hasError('firstName', 'required')) {
+                <span class="field__error">El nombre es obligatorio.</span>
+              }
+            </div>
+            <div class="field">
+              <label class="field__label" for="reg-lastname">Apellido <span class="required">*</span></label>
+              <input id="reg-lastname" type="text" class="field__input"
+                [class.field__input--error]="hasError('lastName', 'required')"
+                formControlName="lastName" placeholder="Apellido"/>
+              @if (hasError('lastName', 'required')) {
+                <span class="field__error">El apellido es obligatorio.</span>
+              }
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="reg-doctype">Tipo de documento <span class="required">*</span></label>
+              <select id="reg-doctype" class="field__select" formControlName="documentType">
+                @for (dt of documentTypes; track dt.value) {
+                  <option [value]="dt.value">{{ dt.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="reg-docnum">Número de documento <span class="required">*</span></label>
+              <input id="reg-docnum" type="text" class="field__input"
+                [class.field__input--error]="hasError('documentNumber', 'required')"
+                formControlName="documentNumber" placeholder="Ej. 1234567890"/>
+              @if (hasError('documentNumber', 'required')) {
+                <span class="field__error">El número de documento es obligatorio.</span>
+              }
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="reg-doccountry">País del documento <span class="required">*</span></label>
+              <input id="reg-doccountry" type="text" class="field__input"
+                [class.field__input--error]="hasError('documentCountryCode', 'required')"
+                formControlName="documentCountryCode" placeholder="CO" maxlength="2"/>
+              @if (hasError('documentCountryCode', 'required')) {
+                <span class="field__error">Código de país requerido (2 letras ISO).</span>
+              }
+            </div>
+            <div class="field">
+              <label class="field__label" for="reg-country">País de residencia <span class="required">*</span></label>
+              <input id="reg-country" type="text" class="field__input"
+                [class.field__input--error]="hasError('countryCode', 'required')"
+                formControlName="countryCode" placeholder="CO" maxlength="2"/>
+              @if (hasError('countryCode', 'required')) {
+                <span class="field__error">Código de país requerido (2 letras ISO).</span>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="reg-countryname">Nombre del país <span class="required">*</span></label>
+            <input id="reg-countryname" type="text" class="field__input"
+              [class.field__input--error]="hasError('countryName', 'required')"
+              formControlName="countryName" placeholder="Colombia"/>
+            @if (hasError('countryName', 'required')) {
+              <span class="field__error">El nombre del país es obligatorio.</span>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="reg-company">Empresa (opcional)</label>
+              <input id="reg-company" type="text" class="field__input"
+                formControlName="companyName" placeholder="Nombre de la empresa"/>
+            </div>
+            <div class="field">
+              <label class="field__label" for="reg-jobtitle">Cargo (opcional)</label>
+              <input id="reg-jobtitle" type="text" class="field__input"
+                formControlName="jobTitle" placeholder="Cargo o posición"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="form-section__title">Términos y condiciones</h3>
+          <div class="checks">
+            <label class="check">
+              <input type="checkbox" formControlName="acceptTerms" class="check__input"/>
+              <span class="check__label">Acepto los <strong>Términos de Uso</strong> (v1.0)</span>
+            </label>
+            @if (hasError('acceptTerms', 'required')) {
+              <span class="field__error">Debes aceptar los Términos de Uso.</span>
+            }
+            <label class="check">
+              <input type="checkbox" formControlName="acceptPrivacy" class="check__input"/>
+              <span class="check__label">Acepto la <strong>Política de Privacidad</strong> (v1.0)</span>
+            </label>
+            @if (hasError('acceptPrivacy', 'required')) {
+              <span class="field__error">Debes aceptar la Política de Privacidad.</span>
+            }
+            <label class="check">
+              <input type="checkbox" formControlName="acceptSignature" class="check__input"/>
+              <span class="check__label">Acepto el <strong>Consentimiento de Firma Electrónica</strong> (v1.0)</span>
+            </label>
+            @if (hasError('acceptSignature', 'required')) {
+              <span class="field__error">Debes aceptar el Consentimiento de Firma Electrónica.</span>
+            }
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-card__footer">
+        <button type="button" class="btn btn--secondary" (click)="onCancel()" [disabled]="loading()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn--primary" [disabled]="loading() || form.invalid">
+          @if (loading()) {
+            <span class="spinner" aria-hidden="true"></span>
+            Registrando...
+          } @else {
+            Registrar usuario
+          }
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

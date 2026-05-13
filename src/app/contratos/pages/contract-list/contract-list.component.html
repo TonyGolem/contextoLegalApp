@@ -1,0 +1,85 @@
+<div class="list-page">
+
+  <!-- Encabezado -->
+  <div class="list-page__header">
+    <div>
+      <h1 class="list-page__title">Contratos</h1>
+      <p class="list-page__subtitle" *ngIf="!isLoading() && totalItems() > 0">
+        {{ totalItems() }} contrato{{ totalItems() === 1 ? '' : 's' }} en total
+      </p>
+    </div>
+    <a routerLink="nuevo" class="btn btn--primary">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Nuevo contrato
+    </a>
+  </div>
+
+  <!-- Cargando -->
+  <div class="state-box" *ngIf="isLoading()">
+    <span class="spinner"></span>
+    <p>Cargando contratos…</p>
+  </div>
+
+  <!-- Sin contratos -->
+  <div class="state-box state-box--empty" *ngIf="!isLoading() && contracts().length === 0">
+    <p>No hay contratos registrados.</p>
+    <a routerLink="nuevo" class="btn btn--secondary">Crear el primero</a>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-wrapper" *ngIf="!isLoading() && contracts().length > 0">
+    <table class="contract-table">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Título</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Firmas</th>
+          <th>Creado</th>
+          <th>Firmado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of contracts()">
+          <td class="contract-table__code">{{ c.contractCode }}</td>
+          <td class="contract-table__title">{{ c.title }}</td>
+          <td>{{ CONTRACT_KIND_LABELS[c.contractKind] }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="statusClass(c.status)">
+              {{ statusLabel(c.status) }}
+            </span>
+          </td>
+          <td>
+            <span [class.signatures--complete]="c.allSignaturesCompleted">
+              {{ signaturesProgress(c) }}
+            </span>
+          </td>
+          <td>{{ c.createdAt | date:'dd/MM/yyyy' }}</td>
+          <td>{{ c.signedAt ? (c.signedAt | date:'dd/MM/yyyy') : '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="pagination" *ngIf="!isLoading() && totalPages() > 1">
+    <button class="btn btn--ghost"
+            [disabled]="currentPage() === 1"
+            (click)="goToPage(currentPage() - 1)">
+      ← Anterior
+    </button>
+    <span class="pagination__info">Página {{ currentPage() }} de {{ totalPages() }}</span>
+    <button class="btn btn--ghost"
+            [disabled]="currentPage() === totalPages()"
+            (click)="goToPage(currentPage() + 1)">
+      Siguiente →
+    </button>
+  </div>
+
+</div>

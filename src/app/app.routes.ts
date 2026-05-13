@@ -10,14 +10,20 @@ export const routes: Routes = [
     path: 'login',
     loadComponent: () =>
       import('./auth/login/login.component').then(m => m.LoginComponent),
-    title: 'Iniciar sesión · LegalContracts'
+    title: 'Iniciar sesion LegalContracts'
   },
   {
     path: 'dashboard',
     loadComponent: () =>
       import('./dashboard/dashboard.component').then(m => m.DashboardComponent),
-    title: 'Dashboard · LegalContracts',
-    children: []
+    title: 'Dashboard LegalContracts',
+    children: [
+      {
+        path: 'contratos',
+        loadChildren: () =>
+          import('./contratos/contratos.routes').then(m => m.contratosRoutes),
+      },
+    ]
   },
   {
     path: '**',

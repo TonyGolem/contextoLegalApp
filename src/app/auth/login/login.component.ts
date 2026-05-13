@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -9,7 +9,8 @@ import {
 } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../services/auth.service';
-import { HttpErrorResponse } from '@angular/common/http';
+import { extractApiError } from '../../core/utils/api-error.util';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-login',
@@ -23,8 +24,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   loginForm!: FormGroup;
   isLoading    = false;
   showPassword = false;
-  errorMessage = '';
 
+  private readonly toast = inject(ToastService);
   private loginSub?: Subscription;
 
   constructor(
@@ -61,26 +62,16 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.isLoading    = true;
-    this.errorMessage = '';
+    this.isLoading = true;
 
     this.loginSub = this.authService.login(this.loginForm.value).subscribe({
       next: () => {
         this.isLoading = false;
         this.router.navigate(['/dashboard']);
       },
-      error: (err: HttpErrorResponse) => {
+      error: (err) => {
         this.isLoading = false;
-        if (err.status === 401) {
-          // Usa el campo "detail" del ProblemDetails que devuelve el backend
-          this.errorMessage = err.error?.detail ?? 'Correo o contraseña incorrectos.';
-        } else if (err.status === 422 || err.status === 400) {
-          this.errorMessage = err.error?.detail ?? 'Datos inválidos. Revisa los campos.';
-        } else if (err.status === 0) {
-          this.errorMessage = 'No se pudo conectar con el servidor. Verifica que el backend esté activo.';
-        } else {
-          this.errorMessage = err.error?.detail ?? `Error ${err.status}. Intenta de nuevo.`;
-        }
+        this.toast.error(extractApiError(err, 'Correo o contraseña incorrectos.'));
       }
     });
   }

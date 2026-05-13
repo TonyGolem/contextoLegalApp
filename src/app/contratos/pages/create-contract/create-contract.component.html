@@ -1,0 +1,324 @@
+<div class="page">
+
+  <div class="page__header">
+    <div class="page__header-left">
+      <span class="step-badge">2</span>
+      <h1 class="page__title">Crear Contrato</h1>
+    </div>
+    <button type="button" class="btn btn--ghost" (click)="onCancel()">Cancelar</button>
+  </div>
+
+  @if (loadingMetadata()) {
+    <div class="loading-state">
+      <span class="spinner spinner--dark"></span>
+      <span>Cargando información...</span>
+    </div>
+  } @else {
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Nuevo Contrato</h2>
+          <p class="card__subtitle">Complete la información del nuevo contrato</p>
+        </div>
+
+        <div class="card__body">
+
+          <div class="form-row form-row--two">
+
+            <div class="field">
+              <label class="field__label" for="title">Título del contrato <span class="required">*</span></label>
+              <input
+                id="title"
+                type="text"
+                class="field__input"
+                [class.field__input--error]="hasError('title', 'required') || hasError('title', 'minlength')"
+                formControlName="title"
+                placeholder="Ej. Contrato de Prestación de Servicios"
+              />
+              @if (hasError('title', 'required')) {
+                <span class="field__error">El título es obligatorio.</span>
+              } @else if (hasError('title', 'minlength')) {
+                <span class="field__error">Mínimo 3 caracteres.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="cloudProviderCode">Proveedor de Nube <span class="required">*</span></label>
+              <div class="provider-row">
+                <select
+                  id="cloudProviderCode"
+                  class="field__select"
+                  [class.field__select--error]="hasError('cloudProviderCode', 'required')"
+                  formControlName="cloudProviderCode"
+                >
+                  <option value="" disabled>Seleccione un proveedor</option>
+                  @for (provider of metadata?.cloudProviders ?? []; track provider.providerCode) {
+                    <option [value]="provider.providerCode">{{ provider.displayName }}</option>
+                  }
+                </select>
+                @if (loadingProvider()) {
+                  <span class="spinner spinner--sm"></span>
+                }
+              </div>
+              @if (hasError('cloudProviderCode', 'required')) {
+                <span class="field__error">Selecciona un proveedor.</span>
+              }
+            </div>
+
+          </div>
+
+          @if (providerDetail) {
+            <div class="form-row form-row--two">
+
+              <div class="field">
+                <label class="field__label" for="cloudProviderRegionCode">Región <span class="required">*</span></label>
+                <select
+                  id="cloudProviderRegionCode"
+                  class="field__select"
+                  [class.field__select--error]="hasError('cloudProviderRegionCode', 'required')"
+                  formControlName="cloudProviderRegionCode"
+                >
+                  <option value="" disabled>Seleccione una región</option>
+                  @for (region of providerDetail.availableRegions; track region.regionCode) {
+                    <option [value]="region.regionCode">{{ region.displayName }}</option>
+                  }
+                </select>
+                @if (hasError('cloudProviderRegionCode', 'required')) {
+                  <span class="field__error">Selecciona una región.</span>
+                }
+              </div>
+
+              <div class="provider-info">
+                <p class="provider-info__title">Información del proveedor</p>
+                <div class="provider-info__row">
+                  <span class="provider-info__label">Proveedor:</span>
+                  <span class="provider-info__value">{{ providerDetail.displayName }}</span>
+                </div>
+                <div class="provider-info__row">
+                  <span class="provider-info__label">Región:</span>
+                  <span class="provider-info__value">{{ selectedRegion?.displayName ?? '-' }}</span>
+                </div>
+                <div class="provider-info__row">
+                  <span class="provider-info__label">Área geográfica:</span>
+                  <span class="provider-info__value">{{ selectedRegion?.geographicArea ?? '-' }}</span>
+                </div>
+              </div>
+
+            </div>
+          }
+
+          <div class="form-row form-row--two">
+
+            <div class="field">
+              <label class="field__label" for="contractKind">Tipo de contrato <span class="required">*</span></label>
+              <select
+                id="contractKind"
+                class="field__select"
+                [class.field__select--error]="hasError('contractKind', 'required')"
+                formControlName="contractKind"
+              >
+                <option value="" disabled>Seleccione un tipo</option>
+                @for (kind of contractKindOptions; track kind) {
+                  <option [value]="kind">{{ CONTRACT_KIND_LABELS[kind] }}</option>
+                }
+              </select>
+              @if (hasError('contractKind', 'required')) {
+                <span class="field__error">Selecciona el tipo de contrato.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="requiredSovereigntyLevel">Nivel de soberanía de datos <span class="required">*</span></label>
+              <select
+                id="requiredSovereigntyLevel"
+                class="field__select"
+                [class.field__select--error]="hasError('requiredSovereigntyLevel', 'required')"
+                formControlName="requiredSovereigntyLevel"
+              >
+                <option value="" disabled>Seleccione un nivel</option>
+                @for (level of sovereigntyOptions; track level) {
+                  <option [value]="level">{{ SOVEREIGNTY_LABELS[level] }}</option>
+                }
+              </select>
+              @if (hasError('requiredSovereigntyLevel', 'required')) {
+                <span class="field__error">Selecciona el nivel de soberanía.</span>
+              }
+            </div>
+
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="contractSubject">Asunto del contrato <span class="required">*</span></label>
+            <input
+              id="contractSubject"
+              type="text"
+              class="field__input"
+              [class.field__input--error]="hasError('contractSubject', 'required') || hasError('contractSubject', 'minlength')"
+              formControlName="contractSubject"
+              placeholder="Describe brevemente el objeto o propósito del contrato (mínimo 20 caracteres)"
+            />
+            @if (hasError('contractSubject', 'required')) {
+              <span class="field__error">El asunto del contrato es obligatorio.</span>
+            } @else if (hasError('contractSubject', 'minlength')) {
+              <span class="field__error">Mínimo 20 caracteres.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="contractContent">Descripción / Contenido <span class="required">*</span></label>
+            <textarea
+              id="contractContent"
+              class="field__textarea"
+              [class.field__textarea--error]="hasError('contractContent', 'required') || hasError('contractContent', 'minlength')"
+              formControlName="contractContent"
+              rows="6"
+              placeholder="Ingrese el contenido o descripción del contrato... (mínimo 50 caracteres)"
+            ></textarea>
+            @if (hasError('contractContent', 'required')) {
+              <span class="field__error">El contenido del contrato es obligatorio.</span>
+            } @else if (hasError('contractContent', 'minlength')) {
+              <span class="field__error">Mínimo 50 caracteres.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="changeSummary">Resumen de cambios (opcional)</label>
+            <input
+              id="changeSummary"
+              type="text"
+              class="field__input"
+              formControlName="changeSummary"
+              placeholder="Descripción breve de los cambios o motivo de creación"
+            />
+          </div>
+
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Partes del contrato <span class="required">*</span></h2>
+          <p class="card__subtitle">El contrato requiere exactamente dos participantes: un Beneficiario y un Contratado.</p>
+        </div>
+
+        <div class="card__body">
+
+          <div class="table-wrap">
+            <table class="parties-table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Rol en el contrato</th>
+                  <th>Participación</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (party of parties; track party.userId) {
+                  <tr>
+                    <td>
+                      <div class="party-user">
+                        <div class="party-user__avatar">{{ party.email.charAt(0).toUpperCase() }}</div>
+                        <span class="party-user__email">{{ party.email }}</span>
+                        @if (party.isCurrentUser) {
+                          <span class="badge badge--you">Tú</span>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      @if (party.isCurrentUser) {
+                        <select
+                          class="field__select field__select--sm"
+                          [value]="party.partyRole"
+                          (change)="setCurrentUserPartyRole($any($event.target).value)"
+                        >
+                          @for (role of partyRoleOptions; track role) {
+                            <option [value]="role">{{ PARTY_ROLE_LABELS[role] }}</option>
+                          }
+                        </select>
+                      } @else {
+                        <span class="role-badge">{{ PARTY_ROLE_LABELS[party.partyRole] }}</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="participation-badge participation-badge--{{ party.participationRole.toLowerCase() }}">
+                        {{ party.participationRole }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (!party.isCurrentUser) {
+                        <button
+                          type="button"
+                          class="btn-icon btn-icon--danger"
+                          (click)="removeSecondParty()"
+                          aria-label="Eliminar participante"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                               fill="none" stroke="currentColor" stroke-width="1.8"
+                               stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14H6L5 6"/>
+                            <path d="M10 11v6M14 11v6"/>
+                            <path d="M9 6V4h6v2"/>
+                          </svg>
+                        </button>
+                      } @else {
+                        <span class="text-muted">—</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (canAddParty) {
+            <button type="button" class="btn-add-party" (click)="openPartyModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Agregar usuario
+            </button>
+          }
+
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn--secondary" (click)="onCancel()" [disabled]="saving()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner spinner--sm spinner--white"></span>
+            Guardando...
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Guardar Contrato
+          }
+        </button>
+      </div>
+
+    </form>
+  }
+
+</div>
+
+@if (showPartyModal()) {
+  <app-select-or-create-party-modal
+    [excludeUserIds]="partyExcludeIds"
+    (userSelected)="onPartyUserSelected($event)"
+    (cancelled)="closePartyModal()"
+  />
+}

@@ -1,6 +1,6 @@
 <div class="login-page">
 
-  <!-- ─── Panel izquierdo (branding) ─── -->
+  <!-- Panel izquierdo (branding) -->
   <aside class="login-left">
 
     <div class="brand">
@@ -70,7 +70,7 @@
 
   </aside>
 
-  <!-- ─── Panel derecho (formulario) ─── -->
+  <!-- Panel derecho (formulario) -->
   <main class="login-right">
 
     <div class="form-card">
@@ -126,7 +126,8 @@
               placeholder="••••••••"
               autocomplete="current-password"
             />
-            <button type="button" class="field__toggle" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <button type="button" class="field__toggle" (click)="togglePassword()"
+                    [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
               @if (showPassword) {
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                      fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -149,18 +150,6 @@
             </span>
           }
         </div>
-
-        <!-- Error general -->
-        @if (errorMessage) {
-          <div class="alert-error" role="alert">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            {{ errorMessage }}
-          </div>
-        }
 
         <!-- Botón submit -->
         <button type="submit" class="btn-submit" [disabled]="isLoading">
