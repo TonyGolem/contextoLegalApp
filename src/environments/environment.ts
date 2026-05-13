@@ -19,7 +19,7 @@ export const environment = {
     },
     users: {
       me:   '/users/me',
-      list: '/users',
+      list: '/auth/users',
     },
   },
 };

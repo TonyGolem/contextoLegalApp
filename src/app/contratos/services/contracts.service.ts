@@ -9,6 +9,9 @@ import {
   CreateDraftContractPayload,
   DraftContractCreatedResponse,
   ContractListResponse,
+  ContractDetailResponse,
+  UpdateDraftContractRequest,
+  DraftContractUpdatedResponse,
 } from '../models/contract.model';
 
 @Injectable({ providedIn: 'root' })
@@ -29,6 +32,14 @@ export class ContractsService {
 
   createDraft(payload: CreateDraftContractPayload): Observable<DraftContractCreatedResponse> {
     return this.api.post<DraftContractCreatedResponse>(this.ep.drafts, payload);
+  }
+
+  getDetail(id: string): Observable<ContractDetailResponse> {
+    return this.api.get<ContractDetailResponse>(`${this.ep.list}/${id}`);
+  }
+
+  updateDraft(id: string, request: UpdateDraftContractRequest): Observable<DraftContractUpdatedResponse> {
+    return this.api.put<DraftContractUpdatedResponse>(`${this.ep.list}/${id}/draft`, request);
   }
 
   list(pageNumber = 1, pageSize = 20, status?: string): Observable<ContractListResponse> {

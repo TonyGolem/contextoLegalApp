@@ -1,11 +1,12 @@
 import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { ContractsService } from '../../services/contracts.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { extractApiError } from '../../../core/utils/api-error.util';
+import { ContractPreviewModalComponent } from '../../components/contract-preview-modal/contract-preview-modal.component';
 import {
   ContractSummaryItem,
   ContractStatus,
@@ -29,7 +30,7 @@ const STATUS_CLASSES: Record<ContractStatus, string> = {
 @Component({
   selector: 'app-contract-list',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ContractPreviewModalComponent],
   templateUrl: './contract-list.component.html',
   styleUrl: './contract-list.component.scss',
 })
@@ -37,18 +38,22 @@ export class ContractListComponent implements OnInit, OnDestroy {
 
   readonly CONTRACT_KIND_LABELS = CONTRACT_KIND_LABELS;
 
-  contracts   = signal<ContractSummaryItem[]>([]);
-  isLoading   = signal(false);
-  totalItems  = signal(0);
-  currentPage = signal(1);
-  totalPages  = signal(1);
+  contracts       = signal<ContractSummaryItem[]>([]);
+  isLoading       = signal(false);
+  totalItems      = signal(0);
+  currentPage     = signal(1);
+  totalPages      = signal(1);
+  previewContract = signal<ContractSummaryItem | null>(null);
 
   readonly pageSize = 20;
 
   private readonly toast = inject(ToastService);
   private subs = new Subscription();
 
-  constructor(private contractsService: ContractsService) {}
+  constructor(
+    private contractsService: ContractsService,
+    private router: Router,
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -94,5 +99,35 @@ export class ContractListComponent implements OnInit, OnDestroy {
 
   signaturesProgress(item: ContractSummaryItem): string {
     return `${item.totalSignaturesCompleted}/${item.totalSignersRequired}`;
+  }
+
+  canEdit(item: ContractSummaryItem): boolean {
+    return item.status === 'BORRADOR';
+  }
+
+  canSign(item: ContractSummaryItem): boolean {
+    return item.status === 'PENDIENTE_DE_FIRMAS';
+  }
+
+  openPreview(item: ContractSummaryItem): void {
+    this.previewContract.set(item);
+  }
+
+  closePreview(): void {
+    this.previewContract.set(null);
+  }
+
+  editContract(id: string): void {
+    const item = this.contracts().find(c => c.id === id);
+    this.closePreview();
+    this.router.navigate(
+      ['/dashboard/contratos', id, 'editar'],
+      { state: { contractKind: item?.contractKind } },
+    );
+  }
+
+  signContract(id: string): void {
+    this.closePreview();
+    this.router.navigate(['/dashboard/contratos', id, 'firmar']);
   }
 }

@@ -1,0 +1,171 @@
+<div class="modal-overlay" (click)="onOverlayClick($event)" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="modal-card">
+
+    <!-- ── Encabezado siempre visible ── -->
+    <div class="modal-card__header">
+      <div class="header-left">
+        <span class="contract-code">{{ contract.contractCode }}</span>
+        <span class="status-badge" [ngClass]="statusClass(contract.status)">
+          {{ statusLabel(contract.status) }}
+        </span>
+      </div>
+      <button class="close-btn" type="button" (click)="onClose()" title="Cerrar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <h2 class="modal-card__title" id="preview-title">{{ contract.title }}</h2>
+
+    <!-- ── Cargando ── -->
+    @if (isLoading()) {
+      <div class="loading-state">
+        <span class="spinner"></span>
+        <p>Cargando detalle…</p>
+      </div>
+    }
+
+    <!-- ── Error ── -->
+    @if (loadError() && !isLoading()) {
+      <p class="error-msg">{{ loadError() }}</p>
+    }
+
+    <!-- ── Contenido detallado ── -->
+    @if (detail(); as d) {
+      <div class="detail-body">
+
+        <!-- Sección: Información general -->
+        <section class="detail-section">
+          <h3 class="detail-section__title">Información general</h3>
+          <dl class="info-grid">
+
+            <div class="info-grid__item">
+              <dt>Creado por</dt>
+              <dd>
+                <span class="creator-name">{{ d.generalInfo.creator.fullName }}</span>
+                @if (d.generalInfo.creator.companyName) {
+                  <span class="creator-company">{{ d.generalInfo.creator.companyName }}</span>
+                }
+              </dd>
+            </div>
+
+            <div class="info-grid__item">
+              <dt>Tipo de contrato</dt>
+              <dd>{{ CONTRACT_KIND_LABELS[d.generalInfo.creator.userId ? contract.contractKind : contract.contractKind] }}</dd>
+            </div>
+
+            <div class="info-grid__item">
+              <dt>Proveedor cloud</dt>
+              <dd>{{ d.generalInfo.cloudProvider.displayName }}
+                <span class="sub-text">{{ d.generalInfo.cloudProviderRegion.displayName }} · {{ d.generalInfo.cloudProviderRegion.geographicArea }}</span>
+              </dd>
+            </div>
+
+            <div class="info-grid__item">
+              <dt>Soberanía requerida</dt>
+              <dd>{{ SOVEREIGNTY_LABELS[d.generalInfo.requiredSovereigntyLevel] }}</dd>
+            </div>
+
+            <div class="info-grid__item">
+              <dt>Versión actual</dt>
+              <dd>v{{ d.content.currentVersionNumber }}</dd>
+            </div>
+
+            <div class="info-grid__item">
+              <dt>Última modificación</dt>
+              <dd>{{ d.generalInfo.modifiedAt | date:'dd/MM/yyyy, HH:mm' }}</dd>
+            </div>
+
+            <div class="info-grid__item">
+              <dt>Fecha de firma</dt>
+              <dd>{{ d.generalInfo.signedAt ? (d.generalInfo.signedAt | date:'dd/MM/yyyy, HH:mm') : '—' }}</dd>
+            </div>
+
+            <div class="info-grid__item">
+              <dt>Fecha de validación</dt>
+              <dd>{{ d.generalInfo.validatedAt ? (d.generalInfo.validatedAt | date:'dd/MM/yyyy, HH:mm') : '—' }}</dd>
+            </div>
+
+          </dl>
+        </section>
+
+        <!-- Sección: Objeto del contrato -->
+        <section class="detail-section">
+          <h3 class="detail-section__title">Objeto del contrato</h3>
+          <p class="subject-text">{{ d.content.contractSubject }}</p>
+        </section>
+
+        <!-- Sección: Partes -->
+        <section class="detail-section">
+          <h3 class="detail-section__title">
+            Partes
+            <span class="sig-summary" [class.sig-summary--complete]="d.signatureSummary.allSignaturesCompleted">
+              {{ d.signatureSummary.totalSignaturesCompleted }}/{{ d.signatureSummary.totalSignersRequired }} firmas
+            </span>
+          </h3>
+
+          <div class="parties-list">
+            @for (party of d.parties; track party.userId) {
+              <div class="party-card">
+                <div class="party-card__avatar">{{ partyInitials(party) }}</div>
+                <div class="party-card__info">
+                  <span class="party-card__name">{{ party.fullName }}</span>
+                  @if (party.companyName) {
+                    <span class="party-card__company">{{ party.companyName }}</span>
+                  }
+                  <span class="party-card__roles">
+                    {{ PARTY_ROLE_LABELS[party.partyRole] }} · {{ PARTICIPATION_ROLE_LABELS[party.participationRole] }}
+                  </span>
+                </div>
+                <div class="party-card__sig">
+                  <span class="sig-badge" [ngClass]="sigStatusClass(party.signatureStatus)">
+                    {{ sigStatusLabel(party.signatureStatus) }}
+                  </span>
+                  @if (party.signedAt) {
+                    <span class="party-card__sig-date">{{ party.signedAt | date:'dd/MM/yy' }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+      </div><!-- /detail-body -->
+
+      <!-- ── Acciones ── -->
+      <div class="modal-card__actions">
+        <button class="btn btn--secondary" type="button" (click)="onClose()">Cerrar</button>
+
+        @if (canEdit) {
+          <button class="btn btn--edit" type="button" (click)="onEdit()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Editar borrador
+          </button>
+        }
+
+        @if (canSign) {
+          <button class="btn btn--sign" type="button" (click)="onSign()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 19.5v.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8.5L18 5.5"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            Firmar contrato
+          </button>
+        }
+      </div>
+    }
+
+  </div>
+</div>

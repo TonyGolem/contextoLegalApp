@@ -62,7 +62,7 @@ export class SelectOrCreatePartyModalComponent implements OnInit {
   get filteredUsers(): UserSummaryDto[] {
     const q = this.searchQuery.toLowerCase().trim();
     return this.allUsers
-      .filter(u => !this.excludeUserIds.includes(u.id))
+      .filter(u => !this.excludeUserIds.includes(u.userId))
       .filter(u => !q || u.email.toLowerCase().includes(q));
   }
 
@@ -130,7 +130,7 @@ export class SelectOrCreatePartyModalComponent implements OnInit {
   }
 
   selectUser(user: UserSummaryDto): void {
-    this.userSelected.emit({ userId: user.id, email: user.email });
+    this.userSelected.emit({ userId: user.userId, email: user.email });
   }
 
   onSubmitCreate(): void {

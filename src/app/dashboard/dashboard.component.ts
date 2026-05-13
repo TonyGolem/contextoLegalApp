@@ -33,12 +33,8 @@ export class DashboardComponent implements OnInit {
   private logoutSub?: Subscription;
 
   readonly navItems: NavItem[] = [
-    { label: 'Dashboard',        route: '/dashboard',                  icon: 'dashboard'  },
     { label: 'Contratos',        route: '/dashboard/contratos',        icon: 'contracts'  },
-    { label: 'Blockchain',       route: '/dashboard/blockchain',       icon: 'blockchain' },
-    { label: 'Auditoría',        route: '/dashboard/auditoria',        icon: 'audit'      },
     { label: 'Proveedores Nube', route: '/dashboard/proveedores-nube', icon: 'cloud'      },
-    { label: 'Configuración',    route: '/dashboard/configuracion',    icon: 'settings'   },
   ];
 
   constructor(

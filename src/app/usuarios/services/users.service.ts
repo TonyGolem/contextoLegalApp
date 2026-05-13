@@ -21,13 +21,8 @@ export class UsersService {
     return this.api.post<RegisterResponse>(this.authEp.register, payload);
   }
 
-  list(pageNumber = 1, pageSize = 100, search?: string): Observable<UserPageResponse> {
-    let params = new HttpParams()
-      .set('pageNumber', pageNumber)
-      .set('pageSize',   pageSize);
-    if (search?.trim()) {
-      params = params.set('search', search.trim());
-    }
-    return this.api.get<UserPageResponse>(this.usersEp.list, params);
+  list(): Observable<UserPageResponse> {
+
+    return this.api.get<UserPageResponse>(this.usersEp.list);
   }
 }

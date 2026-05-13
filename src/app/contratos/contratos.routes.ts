@@ -13,4 +13,10 @@ export const contratosRoutes: Routes = [
       import('./pages/create-contract/create-contract.component').then(m => m.CreateContractComponent),
     title: 'Nuevo Contrato · LegalContracts',
   },
+  {
+    path: ':id/editar',
+    loadComponent: () =>
+      import('./pages/edit-contract/edit-contract.component').then(m => m.EditContractComponent),
+    title: 'Editar Borrador · LegalContracts',
+  },
 ];
